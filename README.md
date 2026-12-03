@@ -1,14 +1,15 @@
 > [!WARNING]
-> **Work in progress — this port does not boot yet.**
+> **Work in progress — this port does not reach a homescreen yet.**
 >
-> iOS 27 on the Xiaomi 12 (`cupid`, SM8450) is under active development. The
-> kernel now reaches BSD init; SM8450 UFS storage and the root volume are the
-> active milestone. Build failures, boot loops and kernel panics are expected
-> while the port is unfinished.
+> iOS 27 on the Xiaomi 12 (`cupid`, SM8450) was developed through the userland
+> handoff: the kernel mounts SystemOS and Data, execs `/sbin/launchd` and then
+> traps before `main`. Development paused on 2026-12-03 because the physical
+> device was sold.
 >
-> **Please do not open issues about build errors, boot loops or kernel panics
-> until this notice is removed.** The issue tracker is closed to those reports;
-> progress is tracked in `STATE.md`, `NEXT.md` and the build notes.
+> **[`docs/HANDOVER.md`](docs/HANDOVER.md) is the entry point**: final state,
+> image hashes, the next boot test (AppleKeyStore/`sheng-aks`), and the
+> remaining display/touch/GPU work. The complete session trail is preserved in
+> `docs/research/`.
 
 # UniXNU cupid — iOS 27 on the Xiaomi 12
 
@@ -106,15 +107,15 @@ image build and still needs the platform seed and Data seed.
 
 | Area | State |
 | --- | --- |
-| Configuration, CPU/interrupts | `implemented` (host) |
-| Kernel build + prelink | CI job; iOS 27 prelink with the retargeted fixture (**36 stubs / 17 missing**); kernel reaches BSD init |
-| Storage / root | `planned`: SM8450 UFS block driver + iOS 27 userdata image (`notes/ROOT-UFS.md`, `.github/workflows/userdata.yml`) |
-| Firmware, storage, display, input, GPU, network, audio, power | `planned` |
+| Configuration, CPU/interrupts | `implemented` |
+| Kernel build + prelink | `implemented`; reaches `bsd_init`, `load_init_program`, launchd exec |
+| Storage / root | `implemented`: SM8450 UFS driver, SystemOS + Data APFS mounts, owner chain |
+| launchd / userland | `in progress`: traps before `main` (`namespace 2 subcode 0x105`); AppleKeyStore (`sheng-aks`) image built but not verified |
+| Display, input, GPU, network, audio, power | `planned` (display ABI fixture derived, see `docs/HANDOVER.md`) |
 
-Device-side work is blocked on the phone: the build host has no `adb`,
-`fastboot` or USB bus. The first device gates are the arm64e PAC requirement
-checks from <https://unixnu.com/porting/arm64e> (PAuth keys writable at EL1, PAC
-instructions not trapped, native 4 KiB stage 1).
+On-device work stopped when the device was sold. Continue from
+[`docs/HANDOVER.md`](docs/HANDOVER.md); `docs/research/` holds all build and
+panic evidence.
 
 ## Documentation
 
