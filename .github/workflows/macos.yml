@@ -71,6 +71,15 @@ jobs:
         id: unixnu-rev
         run: echo "rev=$(git -C UniXNU rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
+      - name: Pin the AppleKeyStore key-wrapping source
+        working-directory: UniXNU
+        run: |
+          # UniXNU 82b847c pins AppleKeyStoreState 42ff83e, which answers the
+          # libaks state queries but has no software key wrapping. sheng-aks
+          # needs the wrapping selectors (10/11/23/40/160) from 58e5461.
+          git -C drivers/AppleKeyStoreState fetch --no-tags origin main
+          git -C drivers/AppleKeyStoreState checkout --detach 58e5461ed3b751e4c91426b72d8686419abe9550
+
       - name: Check out the firmware repository
         uses: actions/checkout@v4
         with:
