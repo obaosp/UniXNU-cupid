@@ -69,11 +69,10 @@ sheng-smp=1 armcpu-spi-ipi=1 armcpu-self-ipi=1 sheng-disable-watchdogd=1`.
 > `AppleKeyStoreState` `42ff83e`, which answers the libaks state queries but
 > has **no software key wrapping**. The `boot-v4-ios27-aks.img` above was built
 > from that pin. `KeyStoreProbe.cpp` already defines `native_aks_device_id`,
-> i.e. it was written for the wrapping version. The workflow now detaches the
-> submodule at `58e5461` (software key wrapping selectors 10/11/23/40/160) so
-> a rebuild contains the intended keybag. A build of that change should be
-> verified before relying on it; see the run linked from the commit that adds
-> the pin.
+> i.e. it was written for the wrapping version. The workflow detaches the
+> submodule at `58e5461` (software key wrapping selectors 10/11/23/40/160) so a
+> rebuild contains the intended keybag. **This pin has not been built or
+> booted** — verify it before relying on it.
 
 **So the first thing to test on any future device is whether that image clears
 the `0x105` trap.** If it does not, the keybag was not the cause.
